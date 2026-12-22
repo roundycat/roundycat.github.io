@@ -55,13 +55,26 @@ const projects = defineCollection({
     stack: listOf(text),
     // 코드, 보고서, 데모 링크. 실제로 열리는 것만 넣으세요.
     links: listOf(link),
-    // English 페이지에 보일 제목과 한 줄 설명. 없으면 English 페이지에서 빠집니다.
-    titleEn: optionalText,
-    summaryEn: optionalText,
     // 숫자가 작을수록 위에 보입니다.
     order: z.preprocess(blank, z.coerce.number().default(100)),
     draft: flag,
     example: flag,
+  }),
+});
+
+// 영어 프로젝트: src/content/projects-en 안의 .md 파일 하나가 영어 페이지 하나입니다. (/en/projects/파일이름/)
+// 파일 이름이 src/content/projects 의 한국어 파일과 같아야 짝이 됩니다. 짝이 없으면 빌드가 멈춥니다.
+// 기간, 사용한 도구, 순서는 한국어 파일의 것을 그대로 씁니다. 링크를 비워 두면 한국어 파일의 링크가 보입니다.
+// 본문의 그림은 한국어 프로젝트의 그림을 같이 씁니다: ![설명](../projects/images/파일이름.png)
+const projectsEn = defineCollection({
+  loader: publishedOnly(glob({ pattern: '**/*.md', base: './src/content/projects-en' })),
+  schema: z.object({
+    title: text,
+    summary: text,
+    context: text,
+    team: optionalText,
+    links: listOf(link),
+    draft: flag,
   }),
 });
 
@@ -79,4 +92,4 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { projects, notes };
+export const collections = { projects, projectsEn, notes };

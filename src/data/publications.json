@@ -13,7 +13,14 @@
           "label": "DOI",
           "href": "https://doi.org/10.23087/jkicsp.2025.26.2.005"
         }
-      ]
+      ],
+      "titleEn": "A Study on the Utilization of AI-Based Technologies for Advancing the Industrial Ecosystem",
+      "authorsEn": [
+        "Ha-Min Jeoung",
+        "Jun-Mo Park"
+      ],
+      "venueEn": "The Journal of Korea Institute of Convergence Signal Processing, vol. 26, no. 2, pp. 80–85, 2025",
+      "typeEn": "Journal article, first author"
     },
     {
       "authors": [
@@ -23,7 +30,15 @@
       ],
       "title": "인공지능 기반 정보 보안 방어 시스템 구축의 필요성에 관한 연구",
       "venue": "한국인공지능융합기술학회 2024 춘계학술대회",
-      "type": "발표, 우수 발표 논문상"
+      "type": "발표, 우수 발표 논문상",
+      "titleEn": "A Study on the Need to Build an AI-Based Information Security Defense System",
+      "authorsEn": [
+        "Ha-Min Jeoung",
+        "최유경",
+        "박준모"
+      ],
+      "venueEn": "Korea Artificial-Intelligence Convergence Technology Society 2024 Spring Conference",
+      "typeEn": "Presentation, Outstanding Presentation Paper Award; title translated from Korean"
     }
   ]
 }

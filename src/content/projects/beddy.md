@@ -8,8 +8,6 @@ stack: [Next.js, TypeScript, Claude API, Amazon Bedrock, Render, Vitest]
 links:
   - label: 코드
     href: https://github.com/roundycat/buddy
-titleEn: 'Beddy 2.0: Safety Layers for an AI Companion for Hospitalized Children'
-summaryEn: Beddy is an AI companion app for children in long-term hospital care, first built by another team at a hackathon. Our v2 replaces its crisis check with a five-level one and adds other child-safety layers, including a leak check on text sent to guardians and guardian consent for children under 14. On synthetic test sentences, the guardian false-alarm rate on everyday messages fell from 8.2% to 3.5%, and leak detection rose from 0% to 72.0%.
 order: 4
 ---
 

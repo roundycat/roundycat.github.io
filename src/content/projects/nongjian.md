@@ -6,8 +6,6 @@ stack: [Google Earth Engine, Sentinel-2, ERA5-Land, VWorld, FarmMap, Expo (React
 links:
   - label: 웹사이트
     href: https://nongjian-web.vercel.app
-titleEn: 'Nongjian: Satellite and Weather Data for Crop Disaster Loss Assessment'
-summaryEn: A platform for agricultural disaster insurance that reads crop damage from satellite imagery and weather data before field inspections and produces assessment documents. The team has a working prototype from parcel lookup to report output. It won the top prize for idea planning at the 2026 Yeongcheon public data and AI startup competition and was selected for the Ministry of Education's Student Startup 300+ program.
 order: 2
 ---
 

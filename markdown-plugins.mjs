@@ -21,8 +21,11 @@ export const katexMath = {
   },
 };
 
+// 영어 프로젝트 파일(src/content/projects-en)인지 봅니다. 영어 페이지에서만 달라지는 처리에 씁니다.
+const isEnglish = (fileURL) => Boolean(fileURL?.pathname.includes('/src/content/projects-en/'));
+
 // 표를 가로 스크롤 상자로 감쌉니다. 휴대폰에서 표가 화면 밖으로 넘치지 않게 합니다.
-export const wrapTables = {
+export const wrapTables = ({ fileURL }) => ({
   name: 'wrap-tables',
   element: {
     filter: ['table'],
@@ -30,12 +33,35 @@ export const wrapTables = {
       ctx.wrapNode(node, {
         type: 'element',
         tagName: 'div',
-        properties: { className: ['table-wrap'], tabIndex: 0, role: 'region', ariaLabel: '표' },
+        properties: {
+          className: ['table-wrap'],
+          tabIndex: 0,
+          role: 'region',
+          ariaLabel: isEnglish(fileURL) ? 'Table' : '표',
+        },
         children: [],
       });
     },
   },
-};
+});
+
+// 각주 구역의 제목과 돌아가기 링크 이름은 astro.config.mjs 에 한국어로 적혀 있습니다.
+// 영어 프로젝트에서는 영어로 바꿉니다.
+export const englishFootnotes = ({ fileURL }) =>
+  isEnglish(fileURL) && {
+    name: 'english-footnotes',
+    element: {
+      filter: ['h2', 'a'],
+      visit(node, ctx) {
+        if (node.tagName === 'h2' && node.properties?.id === 'footnote-label') {
+          ctx.replaceNode(node, { ...node, children: [{ type: 'text', value: 'Footnotes' }] });
+        } else if (node.tagName === 'a' && 'dataFootnoteBackref' in (node.properties ?? {})) {
+          const ref = String(node.properties.href ?? '').replace(/^.*fnref-/, '');
+          ctx.setProperty(node, 'ariaLabel', `Back to reference ${ref}`);
+        }
+      },
+    },
+  };
 
 // 닫는 따옴표나 괄호 바로 뒤의 조사가 다음 줄로 떨어지지 않게 붙여 둡니다.
 // (‘논문’은 → ‘논문’ / 은 처럼 끊기는 것을 막습니다.)
@@ -44,17 +70,39 @@ const WORD_JOINER = '⁠';
 const GLUE_PARTICLE = /(['"‘’“”)\]])(?=[가-힣])/g;
 const GLUE_HYPHEN = /([A-Za-z0-9])-(?=[A-Za-z0-9])/g;
 
-export const glueParticles = {
+// 코드 안의 글자는 건드리지 않습니다.
+const insideCode = (node, ctx) => {
+  for (let p = ctx.parent(node); p; p = ctx.parent(p)) {
+    if (p.type === 'element' && (p.tagName === 'code' || p.tagName === 'pre')) return true;
+  }
+  return false;
+};
+
+export const glueParticles = ({ fileURL }) => ({
   name: 'glue-particles',
   text(node, ctx) {
-    const value = node.value.replace(GLUE_PARTICLE, `$1${WORD_JOINER}`).replace(GLUE_HYPHEN, `$1-${WORD_JOINER}`);
-    if (value === node.value) return;
-    for (let p = ctx.parent(node); p; p = ctx.parent(p)) {
-      if (p.type === 'element' && (p.tagName === 'code' || p.tagName === 'pre')) return;
-    }
+    let value = node.value.replace(GLUE_PARTICLE, `$1${WORD_JOINER}`);
+    // 영어 본문은 'three-person' 같은 보통 낱말이 대부분이라 하이픈은 그대로 둡니다.
+    if (!isEnglish(fileURL)) value = value.replace(GLUE_HYPHEN, `$1-${WORD_JOINER}`);
+    if (value === node.value || insideCode(node, ctx)) return;
     ctx.replaceNode(node, { type: 'text', value });
   },
-};
+});
+
+// 영어 프로젝트 본문에 남겨 둔 한글(낱말 뜻풀이, 그림 안의 (가) (나) 표시)은
+// 화면 낭독기가 한국어로 읽도록 표시합니다.
+const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]+/g;
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export const markKorean = ({ fileURL }) =>
+  isEnglish(fileURL) && {
+    name: 'mark-korean',
+    text(node, ctx) {
+      if (node.value.search(HANGUL) === -1 || insideCode(node, ctx)) return;
+      const html = escapeHtml(node.value).replace(HANGUL, '<span lang="ko">$&</span>');
+      ctx.replaceNode(node, { type: 'raw', value: html });
+    },
+  };
 
 // 문장 안 수식과 바로 뒤 조사를 한 덩어리로 묶습니다. ($k$보다 → k / 보다 처럼 끊기지 않게)
 export const glueMath = {

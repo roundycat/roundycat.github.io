@@ -1,24 +1,36 @@
 ---
 // 날짜가 왼쪽에 붙는 목록 (수상, 활동). 넓은 화면에서는 날짜가 왼쪽 여백에 걸립니다.
 import type { DatedItem } from '../data/site';
+import { splitHangul, type Lang } from '../lib/i18n';
 import { url } from '../lib/url';
 
 interface Props {
   items: DatedItem[];
+  lang?: Lang;
 }
-const { items } = Astro.props;
+const { items, lang = 'ko' } = Astro.props;
+
+// 영어 화면에서는 글 안에 남은 한글에 언어 표시를 답니다.
+const pieces = (text: string) => (lang === 'en' ? splitHangul(text) : [{ text, ko: false }]);
 ---
 
 <ul class="dated dated--stack dated--notes">
   {
-    items.map((item) => (
-      <li>
-        <span class="date">{item.date}</span>
-        <span>
-          {item.href ? <a href={url(item.href)}>{item.text}</a> : item.text}
-          {item.note && <span class="dated-note">{item.note}</span>}
-        </span>
-      </li>
-    ))
+    items.map((item) => {
+      const text = pieces(item.text).map((piece) => (piece.ko ? <span lang="ko">{piece.text}</span> : piece.text));
+      return (
+        <li>
+          <span class="date">{item.date}</span>
+          <span>
+            {item.href ? <a href={url(item.href)}>{text}</a> : text}
+            {item.note && (
+              <span class="dated-note">
+                {pieces(item.note).map((piece) => (piece.ko ? <span lang="ko">{piece.text}</span> : piece.text))}
+              </span>
+            )}
+          </span>
+        </li>
+      );
+    })
   }
 </ul>

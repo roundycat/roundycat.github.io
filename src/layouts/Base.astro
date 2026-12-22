@@ -5,15 +5,16 @@ import '@fontsource/ibm-plex-sans-kr/600.css';
 import '../styles/global.css';
 
 import { site } from '../data/site';
-import { getNotes } from '../lib/content';
+import { getNotes, getProjectViews } from '../lib/content';
 import { formatEnglish, formatKorean, lastUpdated } from '../lib/dates';
+import { localePath, other, ui, type Lang } from '../lib/i18n';
 import { plainText } from '../lib/markup';
 import { url } from '../lib/url';
 
 interface Props {
   title?: string;
   description?: string;
-  lang?: 'ko' | 'en';
+  lang?: Lang;
   // 첫 화면에는 위쪽 메뉴를 두지 않습니다. 이름이 이미 첫 문단에 있기 때문입니다.
   nav?: boolean;
   current?: 'projects' | 'notes';
@@ -21,14 +22,41 @@ interface Props {
   noindex?: boolean;
   // 글이라면 쓴 날짜
   published?: Date;
+  // 같은 내용의 다른 언어 페이지 주소 (예: '/en/projects/meridian/'). 있으면 검색 엔진에 알리고,
+  // 메뉴의 언어 링크가 그 페이지로 갑니다. 없으면 언어 링크는 다른 언어의 첫 화면으로 갑니다.
+  alternate?: string;
 }
 
-const { title, description, lang = 'ko', nav = true, current, noindex = false, published } = Astro.props;
+const {
+  title,
+  description,
+  lang = 'ko',
+  nav = true,
+  current,
+  noindex = false,
+  published,
+  alternate,
+} = Astro.props;
 
-const pageTitle = title ? `${title} - ${site.name}` : `${site.name} (${site.nameEn})`;
+const t = ui[lang];
+const en = lang === 'en';
+const name = en ? site.nameEn : site.name;
+const otherName = en ? site.name : site.nameEn;
+
+const pageTitle = title ? `${title} - ${name}` : `${name} (${otherName})`;
 // 설명이 비어 있으면 첫 문단을 대신 씁니다.
-const pageDescription = description || plainText(site.intro);
+const pageDescription = description || (en ? plainText(site.introEn, 'en') : plainText(site.intro));
 const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// 두 언어 페이지를 서로 가리키게 합니다. 한국어 쪽을 기본(x-default)으로 둡니다.
+const alternateUrl = canonical && alternate ? new URL(url(alternate), Astro.site).href : undefined;
+const hreflangs =
+  canonical && alternateUrl
+    ? [
+        { lang: 'ko', href: en ? alternateUrl : canonical },
+        { lang: 'en', href: en ? canonical : alternateUrl },
+        { lang: 'x-default', href: en ? alternateUrl : canonical },
+      ]
+    : [];
 
 // 목록 페이지에서는 '현재 페이지', 그 안의 글이나 프로젝트에서는 '현재 위치'로 알려 줍니다.
 const path = Astro.url.pathname.replace(/\/?$/, '/');
@@ -36,6 +64,10 @@ const ariaCurrent = (section: Props['current'], href: string) =>
   current === section ? (path === url(href) ? 'page' : 'true') : undefined;
 
 const notes = await getNotes();
+// 글은 한국어로만 있고, 영어 프로젝트가 하나도 없으면 영어 메뉴에서 프로젝트를 숨깁니다.
+const showNotes = !en && notes.length > 0;
+const showProjects = !en || (await getProjectViews('en')).length > 0;
+const projectsPath = localePath(lang, '/projects/');
 const updated = lastUpdated([new Date(site.updated), ...notes.map((n) => n.data.date)]);
 ---
 
@@ -49,10 +81,11 @@ const updated = lastUpdated([new Date(site.updated), ...notes.map((n) => n.data.
     <meta name="description" content={pageDescription} />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {hreflangs.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('/sitemap.xml')} />
     {
-      notes.length > 0 && (
+      showNotes && (
         <link rel="alternate" type="application/rss+xml" title={`${site.name} 글`} href={url('/rss.xml')} />
       )
     }
@@ -61,25 +94,37 @@ const updated = lastUpdated([new Date(site.updated), ...notes.map((n) => n.data.
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     {canonical && <meta property="og:url" content={canonical} />}
-    <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
+    <meta property="og:locale" content={en ? 'en_US' : 'ko_KR'} />
+    {alternateUrl && <meta property="og:locale:alternate" content={en ? 'ko_KR' : 'en_US'} />}
+    <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">{lang === 'ko' ? '본문으로 건너뛰기' : 'Skip to content'}</a>
+    <a class="skip-link" href="#main">{t.skip}</a>
     <div class="page">
       {
         nav && (
-          <nav class="site-nav" aria-label={lang === 'ko' ? '사이트 메뉴' : 'Site'}>
-            <a class="home" href={url('/')}>
-              {site.name}
+          <nav class="site-nav" aria-label={t.navLabel}>
+            <a class="home" href={url(localePath(lang, '/'))}>
+              {name}
             </a>
-            <a href={url('/projects/')} aria-current={ariaCurrent('projects', '/projects/')}>
-              프로젝트
-            </a>
-            {notes.length > 0 && (
-              <a href={url('/notes/')} aria-current={ariaCurrent('notes', '/notes/')}>
-                글
+            {showProjects && (
+              <a href={url(projectsPath)} aria-current={ariaCurrent('projects', projectsPath)}>
+                {t.projects}
               </a>
             )}
+            {showNotes && (
+              <a href={url('/notes/')} aria-current={ariaCurrent('notes', '/notes/')}>
+                {t.notes}
+              </a>
+            )}
+            <a
+              class="lang"
+              href={url(alternate ?? localePath(other(lang), '/'))}
+              lang={other(lang)}
+              hreflang={other(lang)}
+            >
+              {t.switchTo}
+            </a>
           </nav>
         )
       }
@@ -87,13 +132,7 @@ const updated = lastUpdated([new Date(site.updated), ...notes.map((n) => n.data.
         <slot />
       </main>
       <footer class="site-footer">
-        {
-          lang === 'ko' ? (
-            <p>마지막 수정 {formatKorean(updated)}</p>
-          ) : (
-            <p>Last updated {formatEnglish(updated)}</p>
-          )
-        }
+        {en ? <p>Last updated {formatEnglish(updated)}</p> : <p>마지막 수정 {formatKorean(updated)}</p>}
       </footer>
     </div>
   </body>

@@ -1,0 +1,62 @@
+---
+// 프로젝트 상세 페이지의 본문. 한국어(/projects/x/)와 영어(/en/projects/x/)가 같이 씁니다.
+import { render } from 'astro:content';
+import ExampleMark from './ExampleMark.astro';
+import type { ProjectView } from '../lib/content';
+import { localePath, ui } from '../lib/i18n';
+import { url } from '../lib/url';
+
+interface Props {
+  project: ProjectView;
+}
+const { project } = Astro.props;
+const { lang, title, period, context, team, stack, links, example } = project;
+const t = ui[lang];
+const { Content } = await render(project.entry);
+---
+
+<article>
+  <header class="article-head">
+    <h1>{title}<ExampleMark show={example} /></h1>
+    <dl class="meta">
+      {
+        period && (
+          <>
+            <dt>{t.period}</dt>
+            <dd>{period}</dd>
+          </>
+        )
+      }
+      <dt>{t.context}</dt>
+      <dd>{[context, team].filter(Boolean).join(', ')}</dd>
+      {
+        stack.length > 0 && (
+          <>
+            <dt>{t.stack}</dt>
+            <dd>{stack.join(', ')}</dd>
+          </>
+        )
+      }
+      {
+        links.length > 0 && (
+          <>
+            <dt>{t.links}</dt>
+            <dd>
+              <ul class="meta-links">
+                {links.map((link) => (
+                  <li>
+                    <a href={url(link.href)}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )
+      }
+    </dl>
+  </header>
+  <div class="prose">
+    <Content />
+  </div>
+</article>
+<p class="back"><a href={url(localePath(lang, '/projects/'))}>{t.backToProjects}</a></p>

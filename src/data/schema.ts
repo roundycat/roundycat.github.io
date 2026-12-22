@@ -57,7 +57,9 @@ export const link = z.object({ label: text, href });
 export const profileSchema = z.object({
   intro: paragraph,
   about: paragraph,
-  bioEn: paragraph,
+  // 영어 첫 화면(/en/)의 첫 문단과 둘째 문단
+  introEn: paragraph,
+  aboutEn: paragraph,
   // 사진과 CV 는 사이트 안의 파일 주소입니다. 예: '/uploads/cv.pdf'
   photo: emptyOrHref,
   contact: z.preprocess(
@@ -80,6 +82,12 @@ const publication = z.object({
   venue: text,
   type: optionalText,
   links: listOf(link),
+  // 영어 화면에 보일 내용. 영어 제목과 실린 곳이 둘 다 있어야 영어 화면에 나옵니다.
+  // 영어 저자를 비워 두면 위의 저자가 그대로 보입니다.
+  titleEn: optionalText,
+  authorsEn: listOf(text),
+  venueEn: optionalText,
+  typeEn: optionalText,
 });
 
 const datedItem = z.object({
@@ -89,12 +97,17 @@ const datedItem = z.object({
   // 둘째 줄에 작게 보이는 설명 (주최 기관, 과정 이름 등)
   note: optionalText,
   href: optionalHref,
+  // 영어 화면에 보일 내용. 영어 내용을 비워 두면 그 항목은 영어 화면에서 빠집니다.
+  textEn: optionalText,
+  noteEn: optionalText,
 });
 
 const newsItem = z.object({
   date: z.string().regex(/^\d{4}\.(0[1-9]|1[0-2])$/, "'2026.11' 처럼 연도.월 형식으로 적어 주세요"),
   text,
   href: optionalHref,
+  // 비워 두면 영어 화면에서 빠집니다.
+  textEn: optionalText,
   example: z.boolean().optional(),
 });
 
@@ -105,6 +118,8 @@ const readingItem = z.object({
   year: z.coerce.number().int().min(1900),
   href,
   note: optionalText,
+  // 영어 화면에 보일 메모. 비워 두면 영어 화면에는 메모 없이 나옵니다.
+  noteEn: optionalText,
   example: z.boolean().optional(),
 });
 

@@ -1,0 +1,26 @@
+---
+// 영어 프로젝트 목록. 영어 파일(src/content/projects-en)이 있는 프로젝트만 나옵니다.
+// 하나도 없으면 메뉴에서 이 페이지로 가는 링크가 숨겨지고, 검색에도 나오지 않게 합니다.
+import ProjectList from '../../../components/ProjectList.astro';
+import Base from '../../../layouts/Base.astro';
+import { getProjectViews } from '../../../lib/content';
+import { url } from '../../../lib/url';
+
+const projects = await getProjectViews('en');
+---
+
+<Base title="Projects" lang="en" current="projects" alternate="/projects/" noindex={projects.length === 0}>
+  <h1 class="page-title">Projects</h1>
+  {
+    projects.length > 0 ? (
+      <ProjectList projects={projects} headingLevel={2} />
+    ) : (
+      <p>
+        The project pages are only in Korean for now.{' '}
+        <a href={url('/projects/')} lang="ko" hreflang="ko">
+          프로젝트
+        </a>
+      </p>
+    )
+  }
+</Base>

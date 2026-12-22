@@ -3,47 +3,65 @@
     {
       "date": "2026.06",
       "text": "영천시 공공데이터·AI 활용 창업경진대회 아이디어 기획 최우수상 (팀 농지안)",
-      "note": "영천시"
+      "note": "영천시",
+      "textEn": "Yeongcheon City Public Data and AI Startup Competition, Idea Planning category, Top Excellence Award (Team Nongjian)",
+      "noteEn": "Yeongcheon City"
     },
     {
       "date": "2026.05",
       "text": "AI Hack Camp 2026 해커톤 장려상",
-      "note": "국립중앙과학관"
+      "note": "국립중앙과학관",
+      "textEn": "AI Hack Camp 2026 hackathon, Encouragement Award",
+      "noteEn": "National Science Museum"
     },
     {
       "date": "2025.09",
       "text": "동북권 ICT NEXT FRONTIER 해커톤 최우수상 (팀 YSA)",
-      "note": "강릉과학산업진흥원"
+      "note": "강릉과학산업진흥원",
+      "textEn": "Northeast Region ICT NEXT FRONTIER Hackathon, Top Excellence Award (Team YSA)",
+      "noteEn": "Gangneung Science & Industry Promotion Agency"
     },
     {
       "date": "2025.09",
       "text": "글로벌 AI 인재양성 챌린지 최우수상 (팀 IRIS)",
-      "note": "강원정보문화산업진흥원"
+      "note": "강원정보문화산업진흥원",
+      "textEn": "Global AI Talent Development Challenge, Top Excellence Award (Team IRIS)",
+      "noteEn": "Gangwon Information & Culture Industry Promotion Agency"
     },
     {
       "date": "2025.08",
       "text": "HIRA CDS 빅데이터 분석 전문가 경진대회 특별상 (팀 YSA)",
-      "note": "건강보험심사평가원 주최, 연세대학교 미래캠퍼스 주관"
+      "note": "건강보험심사평가원 주최, 연세대학교 미래캠퍼스 주관",
+      "textEn": "HIRA CDS Big Data Analysis Expert Competition, Special Award (Team YSA)",
+      "noteEn": "Hosted by the Health Insurance Review & Assessment Service (HIRA), organized by Yonsei University Mirae Campus"
     },
     {
       "date": "2025.04",
       "text": "인공지능융합기술 대상 신진 연구자 부문",
-      "note": "인공지능융합기술대상 집행위원회"
+      "note": "인공지능융합기술대상 집행위원회",
+      "textEn": "AI Convergence Technology Awards, Early-Career Researcher category",
+      "noteEn": "AI Convergence Technology Awards Executive Committee"
     },
     {
       "date": "2025.01",
       "text": "2024학년도 디지털헬스케어 창업 아이디어 스테이지-IR 경진대회 최우수상 (팀 IRIS)",
-      "note": "강원지역혁신플랫폼 디지털헬스케어사업단"
+      "note": "강원지역혁신플랫폼 디지털헬스케어사업단",
+      "textEn": "2024 Academic Year Digital Healthcare Startup Idea Stage-IR Competition, Top Excellence Award (Team IRIS)",
+      "noteEn": "Digital Healthcare Project Group, Gangwon Regional Innovation Platform"
     },
     {
       "date": "2024.11",
       "text": "ICT이노베이션스퀘어 AI 해커톤 대상, 모의크라우드펀딩 1등 (팀 IRIS)",
-      "note": "강원특별자치도, AWS Korea"
+      "note": "강원특별자치도, AWS Korea",
+      "textEn": "ICT Innovation Square AI Hackathon, Grand Prize and 1st place in mock crowdfunding (Team IRIS)",
+      "noteEn": "Gangwon State, AWS Korea"
     },
     {
       "date": "2024.05",
       "text": "춘계학술대회 우수 발표 논문상",
-      "note": "한국인공지능융합기술학회"
+      "note": "한국인공지능융합기술학회",
+      "textEn": "Spring Conference, Outstanding Presentation Paper Award",
+      "noteEn": "Korea Artificial-Intelligence Convergence Technology Society"
     }
   ]
 }

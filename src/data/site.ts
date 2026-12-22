@@ -1,13 +1,14 @@
 // 사이트에 들어가는 개인 정보는 이 폴더의 JSON 파일에 있습니다.
 // 관리 화면(https://roundycat.github.io/admin/)의 '첫 화면' 메뉴에서 고치면 이 파일들이 바뀝니다.
 //
-//   profile.json       첫 문단, 둘째 문단, 영어 소개, 사진, 연락처
+//   profile.json       첫 문단, 둘째 문단, 영어 첫 문단과 둘째 문단, 사진, 연락처
 //   publications.json  논문 및 발표
 //   awards.json        수상
 //   activities.json    활동
 //   news.json          소식
 //   reading.json       읽고 있는 논문
 //
+// 이름이 En 으로 끝나는 칸은 영어 화면(/en/)에 보이는 내용입니다.
 // 형식은 schema.ts 에 있고, 형식에 맞지 않으면 빌드가 멈춥니다.
 
 import { z } from 'astro/zod';

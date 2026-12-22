@@ -7,8 +7,6 @@ stack: [Python, MediaPipe, OpenCV, NumPy, Streamlit, streamlit-webrtc, OpenAI AP
 links:
   - label: 코드
     href: https://github.com/roundycat/ksl-10word-suite
-titleEn: Korean Sign Language Word Recognition with MediaPipe and DTW
-summaryEn: A webcam demo that turns MediaPipe hand and face landmarks into a 102-dimensional feature per frame and picks a Korean Sign Language word by DTW distance to per-word prototypes. Each of the five words (bear, construction site, park, factory, playground) has prototypes from a single AI Hub sign video. Park and playground ended up with identical landmarks, and there is no held-out evaluation.
 order: 5
 ---
 

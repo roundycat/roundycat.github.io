@@ -7,8 +7,6 @@ stack: [Python, TensorFlow, tf2onnx, ONNX Runtime, NVIDIA DeepStream, GStreamer,
 links:
   - label: 코드
     href: https://github.com/roundycat/nividia_code_YSA
-titleEn: Porting the TS-CAN rPPG Model to NVIDIA DeepStream
-summaryEn: Hackathon code with a script that converts TS-CAN, a public rPPG model that estimates the blood volume pulse from face video, to ONNX, and an NVIDIA DeepStream app meant to feed the model the 10 most recent crops of detected people. The model code, training script, trained weights and sample data come from the public repository ubicomplab/deep-rppg-android.
 order: 6
 ---
 

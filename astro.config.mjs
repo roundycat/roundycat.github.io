@@ -1,7 +1,16 @@
 // @ts-check
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
-import { glueMath, glueParticles, imageSizes, katexMath, prefixBase, wrapTables } from './markdown-plugins.mjs';
+import {
+  englishFootnotes,
+  glueMath,
+  glueParticles,
+  imageSizes,
+  katexMath,
+  markKorean,
+  prefixBase,
+  wrapTables,
+} from './markdown-plugins.mjs';
 
 // 배포 주소입니다. 아직 example.github.io 로 남아 있으면 npm run build 가 멈춥니다.
 // GitHub Pages 사용자 사이트라면 'https://<아이디>.github.io' 처럼 씁니다.
@@ -24,13 +33,13 @@ export default defineConfig({
     processor: satteri({
       features: {
         math: true,
-        // 각주 구역의 제목과 돌아가기 링크 이름을 한국어로 씁니다.
+        // 각주 구역의 제목과 돌아가기 링크 이름을 한국어로 씁니다. (영어 프로젝트는 englishFootnotes 가 영어로 바꿉니다.)
         gfm: { footnotes: { label: '각주', backLabel: '본문 {reference}번 각주 자리로 돌아가기' } },
         // 한국어에서 '…' 를 ‘…’ 로 바꾸다가 방향이 뒤집히는 일이 있어서 따옴표 자동 변환만 끕니다.
         smartPunctuation: { quotes: false },
       },
       mdastPlugins: [katexMath],
-      hastPlugins: [wrapTables, glueParticles, glueMath, imageSizes, prefixBase(base)],
+      hastPlugins: [wrapTables, glueParticles, glueMath, imageSizes, prefixBase(base), englishFootnotes, markKorean],
     }),
     shikiConfig: {
       // 코드 색은 사이트 색(src/styles/prose.css 의 --astro-code-*)을 따릅니다.

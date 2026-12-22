@@ -1,0 +1,317 @@
+---
+// 첫 화면. 한국어(/)와 영어(/en/)가 같은 틀을 씁니다.
+// 영어 화면에는 영어 내용이 있는 항목만 나옵니다. (src/data 의 ...En 칸, src/content/projects-en)
+import { existsSync } from 'node:fs';
+import DatedList from './DatedList.astro';
+import ExampleMark from './ExampleMark.astro';
+import NoteList from './NoteList.astro';
+import ProjectList from './ProjectList.astro';
+import Base from '../layouts/Base.astro';
+import { activities, awards, news, publications, reading, site, type DatedItem } from '../data/site';
+import { assertNoExamples, getNotes, getProjectViews, recentNews, sitePaths } from '../lib/content';
+import { localePath, other, ui, type Lang } from '../lib/i18n';
+import { internalLinks, leftoverMarkup, renderInline } from '../lib/markup';
+import { url } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const t = ui[lang];
+const contact = site.contact;
+
+assertNoExamples([
+  ...news.filter((n) => n.example).map((n) => `소식 '${n.text}'`),
+  ...reading.filter((r) => r.example).map((r) => `읽고 있는 논문 '${r.title}'`),
+]);
+
+// 첫 문단 표기법이 틀려서 괄호가 글자로 찍혀 나오는 일을 막습니다.
+if (leftoverMarkup(site.intro)) {
+  throw new Error(
+    '첫 문단(src/data/profile.json 의 intro) 표기법을 확인해 주세요. ' +
+      '형광펜은 [글자]{PS} 와 [글자]{OG} 만 쓸 수 있고, 링크 [글자](/주소/) 의 주소에는 공백을 넣을 수 없습니다.',
+  );
+}
+if (leftoverMarkup(site.introEn, 'en')) {
+  throw new Error(
+    '영어 첫 문단(src/data/profile.json 의 introEn) 표기법을 확인해 주세요. ' +
+      '형광펜은 [글자]{PER} 와 [글자]{ORG} 만 쓸 수 있고, 링크 [글자](/en/주소/) 의 주소에는 공백을 넣을 수 없습니다.',
+  );
+}
+
+// 첫 문단과 수상, 활동, 소식에 손으로 적은 내부 링크가 실제로 있는 페이지를 가리키는지 확인합니다.
+// (글이나 프로젝트를 지웠는데 링크가 남아 있는 경우 등)
+// 페이지는 아니지만 사이트에 있는 파일(/rss.xml 등)도 링크할 수 있게 둡니다.
+const routes = new Set([...(await sitePaths()), '/rss.xml', '/sitemap.xml', '/robots.txt']);
+const brokenLinks = [
+  ...internalLinks(site.intro),
+  ...internalLinks(site.introEn, 'en'),
+  ...[...awards, ...activities, ...news].flatMap((item) => (item.href?.startsWith('/') ? [item.href] : [])),
+].filter((href) => !routes.has(href.split('#')[0]) && !existsSync(`public${href}`));
+if (brokenLinks.length > 0) {
+  throw new Error(`첫 문단, 수상, 활동, 소식(src/data)의 링크가 없는 페이지를 가리킵니다: ${brokenLinks.join(', ')}`);
+}
+
+// 영어 화면에서는 사이트 안 링크를, 영어 페이지가 있으면 그쪽으로 돌립니다.
+const local = (href?: string) => (en && href?.startsWith('/') && routes.has(`/en${href}`) ? `/en${href}` : href);
+
+const projects = await getProjectViews(lang);
+// 글은 한국어로만 있습니다.
+const latestNotes = en ? [] : (await getNotes()).slice(0, 5);
+
+const papers = en
+  ? publications
+      .filter((p) => p.titleEn && p.venueEn)
+      .map((p) => ({
+        title: p.titleEn,
+        // 영어 저자를 적지 않았으면 원래 저자를 그대로 보여 줍니다.
+        authors: p.authorsEn.length > 0 ? p.authorsEn : p.authors,
+        venue: p.venueEn,
+        type: p.typeEn,
+        links: p.links,
+      }))
+  : publications;
+
+const dated = (items: DatedItem[]): DatedItem[] =>
+  en
+    ? items
+        .filter((item) => item.textEn)
+        .map((item) => ({ date: item.date, text: item.textEn!, note: item.noteEn, href: local(item.href) }))
+    : items;
+const awardItems = dated(awards);
+const activityItems = dated(activities);
+
+const newsItems = recentNews(en ? news.filter((n) => n.textEn) : news, new Date()).map((n) => ({
+  ...n,
+  text: en ? n.textEn! : n.text,
+  href: local(n.href),
+}));
+const readingItems = reading.slice(0, 3).map((r) => ({ ...r, note: en ? r.noteEn : r.note }));
+
+// 본인 이름은 굵게 보입니다. 'Ha-Min Jeoung' 처럼 붙임표나 띄어쓰기가 달라도 같은 이름으로 봅니다.
+const sameName = (value: string) => value.replace(/[\s-]/g, '').toLowerCase();
+const myNames = new Set([site.name, site.nameEn].map(sameName));
+const isMe = (author: string) => myNames.has(sameName(author));
+// 영어 화면에 한글로 남아 있는 이름(영어 표기를 모르는 공저자)은 한국어로 읽히게 표시합니다.
+const authorLang = (author: string) => (en && /[가-힣]/.test(author) ? 'ko' : undefined);
+
+const name = en ? site.nameEn : site.name;
+const otherName = en ? site.name : site.nameEn;
+
+// 검색 엔진이 한국어 이름과 영어 이름, 다른 사이트의 프로필을 같은 사람으로 알아보게 합니다.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name,
+  alternateName: otherName,
+  ...(Astro.site ? { url: new URL(url(localePath(lang, '/')), Astro.site).href } : {}),
+  sameAs: [contact.github, contact.linkedin, contact.huggingface, contact.scholar].filter(Boolean),
+};
+const personJson = JSON.stringify(person).replace(/</g, '\\u003c');
+---
+
+<Base lang={lang} nav={false} alternate={localePath(other(lang), '/')}>
+  <script type="application/ld+json" slot="head" is:inline set:html={personJson} />
+
+  <h1 class="visually-hidden">{name} (<span lang={other(lang)}>{otherName}</span>)</h1>
+
+  <header class="intro-block">
+    {
+      site.photo && (
+        <img
+          class="photo"
+          src={url(site.photo)}
+          alt={en ? `Photo of ${name}` : `${name} 사진`}
+          width="240"
+          height="320"
+        />
+      )
+    }
+    <p class="intro" set:html={en ? renderInline(site.introEn, 'en') : renderInline(site.intro)} />
+    <p class="about">{en ? site.aboutEn : site.about}</p>
+    <ul class="contact">
+      {
+        contact.email && (
+          <li>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          </li>
+        )
+      }
+      {
+        contact.cv && (
+          <li>
+            <a href={url(contact.cv)}>CV{contact.cvUpdated && ` (${contact.cvUpdated})`}</a>
+          </li>
+        )
+      }
+      {
+        contact.github && (
+          <li>
+            <a href={contact.github}>GitHub</a>
+          </li>
+        )
+      }
+      {
+        contact.linkedin && (
+          <li>
+            <a href={contact.linkedin}>LinkedIn</a>
+          </li>
+        )
+      }
+      {
+        contact.huggingface && (
+          <li>
+            <a href={contact.huggingface}>Hugging Face</a>
+          </li>
+        )
+      }
+      {
+        contact.scholar && (
+          <li>
+            <a href={contact.scholar}>Google Scholar</a>
+          </li>
+        )
+      }
+      <li>
+        <a href={url(localePath(other(lang), '/'))} lang={other(lang)} hreflang={other(lang)}>{t.switchTo}</a>
+      </li>
+    </ul>
+  </header>
+
+  {
+    papers.length > 0 && (
+      <section aria-labelledby="publications">
+        <h2 class="section-title" id="publications">
+          {t.publications}
+        </h2>
+        <ul class="papers">
+          {papers.map((pub) => (
+            <li>
+              <span class="paper-title">{pub.title}</span>
+              <span class="paper-cite">
+                {pub.authors.map((author, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    {isMe(author) ? (
+                      <strong>{author}</strong>
+                    ) : authorLang(author) ? (
+                      <span lang="ko">{author}</span>
+                    ) : (
+                      author
+                    )}
+                  </>
+                ))}
+              </span>
+              <span class="paper-cite">
+                {pub.venue}
+                {pub.type && ` (${pub.type})`}
+              </span>
+              {pub.links && pub.links.length > 0 && (
+                <ul class="paper-links">
+                  {pub.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    projects.length > 0 && (
+      <section aria-labelledby="projects">
+        <h2 class="section-title" id="projects">
+          {t.projects}
+        </h2>
+        <ProjectList projects={projects} />
+      </section>
+    )
+  }
+
+  {
+    latestNotes.length > 0 && (
+      <section aria-labelledby="notes">
+        <h2 class="section-title" id="notes">
+          {t.notes}
+        </h2>
+        <NoteList notes={latestNotes} />
+        <p class="more">
+          <a href={url('/notes/')}>전체 글 보기</a>
+        </p>
+      </section>
+    )
+  }
+
+  {
+    awardItems.length > 0 && (
+      <section aria-labelledby="awards">
+        <h2 class="section-title" id="awards">
+          {t.awards}
+        </h2>
+        <DatedList items={awardItems} lang={lang} />
+      </section>
+    )
+  }
+
+  {
+    activityItems.length > 0 && (
+      <section aria-labelledby="activities">
+        <h2 class="section-title" id="activities">
+          {t.activities}
+        </h2>
+        <DatedList items={activityItems} lang={lang} />
+      </section>
+    )
+  }
+
+  {
+    newsItems.length > 0 && (
+      <section aria-labelledby="news">
+        <h2 class="section-title" id="news">
+          {t.news}
+        </h2>
+        <ul class="dated dated--month">
+          {newsItems.map((item) => (
+            <li>
+              <span class="date">{item.date}</span>
+              <span>
+                {item.href ? <a href={url(item.href)}>{item.text}</a> : item.text}
+                <ExampleMark show={item.example} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    readingItems.length > 0 && (
+      <section aria-labelledby="reading">
+        <h2 class="section-title" id="reading">
+          {t.reading}
+        </h2>
+        <ul class="papers">
+          {readingItems.map((paper) => (
+            <li>
+              <a class="paper-title" href={paper.href} lang="en">
+                {paper.title}
+              </a>
+              <ExampleMark show={paper.example} />
+              <span class="paper-cite" lang="en">
+                {paper.authors}, {paper.venue} {paper.year}
+              </span>
+              {paper.note && <p class="paper-note">{paper.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

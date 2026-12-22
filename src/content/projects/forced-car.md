@@ -10,8 +10,6 @@ links:
     href: https://github.com/roundycat/forced-car-kr
   - label: 분석 보고서 (PDF)
     href: https://github.com/roundycat/forced-car-kr/blob/main/report/YSA_%EB%B6%84%EC%84%9D%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf
-titleEn: People Who Buy Cars Because There Is No Bus
-summaryEn: Using public data for Korea's 228 districts and 1,173 rural townships, our three-person team analyzed forced car dependence where buses are scarce and where 2026 national transport subsidies go. In rural counties, 97% of the per-capita benefit from the two national programs came from the fuel tax cut, and our models suggest that better public transit alone would barely reduce car ownership there.
 order: 3
 ---
 

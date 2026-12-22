@@ -5,17 +5,21 @@ import Base from './Base.astro';
 import '@fontsource/ibm-plex-mono/400.css';
 import 'katex/dist/katex.min.css';
 import '../styles/prose.css';
+import type { Lang } from '../lib/i18n';
 
 interface Props {
   title: string;
   description?: string;
+  lang?: Lang;
   current?: 'projects' | 'notes';
   // 글이라면 쓴 날짜. 링크 미리보기에 '글'로 표시되게 합니다.
   published?: Date;
+  // 같은 내용의 다른 언어 페이지 주소
+  alternate?: string;
 }
-const { title, description, current, published } = Astro.props;
+const { title, description, lang, current, published, alternate } = Astro.props;
 ---
 
-<Base title={title} description={description} current={current} published={published}>
+<Base title={title} description={description} lang={lang} current={current} published={published} alternate={alternate}>
   <slot />
 </Base>

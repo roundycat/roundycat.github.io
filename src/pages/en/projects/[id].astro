@@ -1,0 +1,25 @@
+---
+// 영어 프로젝트 상세 페이지. 내용은 src/content/projects-en 의 같은 이름 파일에서 옵니다.
+import ProjectArticle from '../../../components/ProjectArticle.astro';
+import Prose from '../../../layouts/Prose.astro';
+import { getProjectViews } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getProjectViews('en')).map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<Prose
+  title={project.title}
+  description={project.summary}
+  lang="en"
+  current="projects"
+  alternate={`/projects/${project.id}/`}
+>
+  <ProjectArticle project={project} />
+</Prose>

@@ -3,41 +3,56 @@
     {
       "date": "2026.10",
       "text": "특허 출원: 위성·기상 관측데이터와의 교차검증을 통한 현장 증빙영상의 신뢰성 평가 시스템 및 방법",
-      "note": "공동 발명"
+      "note": "공동 발명",
+      "textEn": "Patent application: system and method for evaluating the reliability of on-site evidence imagery through cross-validation with satellite and weather observation data",
+      "noteEn": "Co-inventor"
     },
     {
       "date": "2026",
       "text": "교육부 학생 창업유망팀 300+ 최종 선발 (팀 농지안)",
-      "note": "성장트랙"
+      "note": "성장트랙",
+      "textEn": "Selected for the Ministry of Education's Promising Student Startup Team 300+ (final selection; Team Nongjian)",
+      "noteEn": "Growth Track"
     },
     {
       "date": "2026.07",
-      "text": "스탠퍼드 Next Asia Policy Lab 2주 강의 시리즈 「Emerging Challenges in Contemporary Asia」 수료"
+      "text": "스탠퍼드 Next Asia Policy Lab 2주 강의 시리즈 「Emerging Challenges in Contemporary Asia」 수료",
+      "textEn": "Completed the Stanford Next Asia Policy Lab two-week lecture series \"Emerging Challenges in Contemporary Asia\""
     },
     {
       "date": "2026.03 – 08",
       "text": "플라톤 아카데미 넥스트 플러스(PAN+) 장학생",
-      "note": "재단법인 지관"
+      "note": "재단법인 지관",
+      "textEn": "Platon Academy Next Plus (PAN+) scholarship recipient",
+      "noteEn": "Jigwan Foundation"
     },
     {
       "date": "2025.09 –",
       "text": "한국연구재단 연구과제 연구원",
-      "note": "환자유래 건강데이터 기반 노화 질환 조기 예측을 위한 수리 기반 인공지능 알고리즘 개발"
+      "note": "환자유래 건강데이터 기반 노화 질환 조기 예측을 위한 수리 기반 인공지능 알고리즘 개발",
+      "textEn": "Research assistant on a research project funded by the National Research Foundation of Korea",
+      "noteEn": "Project: development of a mathematics-based AI algorithm for early prediction of aging-related diseases from patient-generated health data"
     },
     {
       "date": "2025.07",
       "text": "(주)엠투코리아 현장실습",
-      "note": "1개월"
+      "note": "1개월",
+      "textEn": "Internship (field training) at M2KOREA",
+      "noteEn": "1 month"
     },
     {
       "date": "2025.02",
       "text": "연세창업전략학회(YSA) 32기 AI·빅데이터 팀장 임명",
-      "note": "ALTAIR Engineering, DUCPIC과 공동으로 수행한 개인 취향 맞춤 여행지 추천 AI 개발 프로젝트"
+      "note": "ALTAIR Engineering, DUCPIC과 공동으로 수행한 개인 취향 맞춤 여행지 추천 AI 개발 프로젝트",
+      "textEn": "Appointed AI and Big Data team lead, 32nd cohort of YSA (연세창업전략학회, a Yonsei startup strategy society)",
+      "noteEn": "Project to develop an AI that recommends travel destinations to match personal taste, carried out jointly with ALTAIR Engineering and DUCPIC"
     },
     {
       "date": "2025.01 – 02",
       "text": "LG Aimers 6기 수료",
-      "note": "Data Intelligence 과정, 해커톤 주제: 난임 환자 대상 임신 성공 여부 예측"
+      "note": "Data Intelligence 과정, 해커톤 주제: 난임 환자 대상 임신 성공 여부 예측",
+      "textEn": "Completed LG Aimers, 6th cohort",
+      "noteEn": "Data Intelligence course; hackathon topic: predicting pregnancy success for infertility patients"
     }
   ]
 }
